@@ -1,0 +1,19 @@
+name: Package and smoke tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install build pytest
+      - run: python -m build
+      - run: python -m pip install dist/*.whl
+      - run: python -m pytest -q -k 'test_mcp_ or test_schluessel_getrennt or test_godot_summary_format or test_pytest_log_kurz_und_lang or test_cargo_log_summiert_mehrere_bloecke'
